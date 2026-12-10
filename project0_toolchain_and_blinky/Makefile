@@ -8,7 +8,7 @@ LPF=ulx3s.lpf
 TEXTCFG=blinky.config
 BOARD=ulx3s
 TOP=blinky
-YOSYS_FLAGS=-top $(TOP) 
+YOSYS_FLAGS=-top $(TOP)
 
 .PHONY: default load sim clean
 
@@ -27,12 +27,16 @@ load: $(BITSTREAM)
 	openFPGALoader -b $(BOARD) $<
 
 
-$(TESTBENCH): $(SOURCE) $(TESTBENCH_SOURCE)
-	iverilog -o $@ $^
+# $(TESTBENCH): $(SOURCE) $(TESTBENCH_SOURCE)
+# 	iverilog -o $@ $^
 
-sim: $(TESTBENCH)
-	vvp $(TESTBENCH)
+sim: $(SOURCE) $(TESTBENCH_SOURCE)
+	for d in 1 2 3 4 5 6 7 8 13 17 23 32 ; do \
+		echo test-$$d ; \
+		iverilog -P test.DIVISOR=$$d -o test-$$d $^ ; \
+		vvp test-$$d ; \
+		rm test-$$d ; \
+	done
 
 clean:
 	$(RM) $(BITSTREAM) $(TESTBENCH) $(TEXTCFG) $(NETLIST)
-
